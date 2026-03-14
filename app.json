@@ -46,7 +46,7 @@
         "backgroundColor": "#ffffff"
       },
       "package": "dev.allisonf.cctool",
-      "versionCode": 7
+      "versionCode": 8
     },
     "developmentClient": {
       "silenceDeploymentWarnings": true
