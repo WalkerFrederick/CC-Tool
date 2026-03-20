@@ -10,9 +10,10 @@
             "usesCleartextTraffic": true
           }
         }
-      ]
+      ],
+      "expo-notifications"
     ],
-    "version": "1.0.5",
+    "version": "1.0.6",
     "web": {
       "favicon": "./assets/favicon.png"
     },
@@ -45,7 +46,7 @@
         "backgroundColor": "#ffffff"
       },
       "package": "dev.allisonf.cctool",
-      "versionCode": 7
+      "versionCode": 8
     },
     "developmentClient": {
       "silenceDeploymentWarnings": true

@@ -8,7 +8,11 @@ import React, {
 } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppState, AppStateStatus, Alert } from 'react-native';
-import { Printer, ConnectionStatus, PrinterStatus } from '../types';
+import { Printer, ConnectionStatus, PrinterStatus, getPrintStatus } from '../types';
+import {
+  initializeNotifications,
+  sendPrintCompleteNotification,
+} from '../utils/NotificationUtils';
 
 interface PrinterConnectionsContextType {
   printers: Printer[];
@@ -86,6 +90,7 @@ export const PrinterConnectionsProvider = ({
     };
 
     loadPrinters();
+    initializeNotifications();
 
     return () => {
       Object.values(webSocketsRef.current).forEach(ws => ws.close());
@@ -167,6 +172,20 @@ export const PrinterConnectionsProvider = ({
   };
 
   const updatePrinterData = (id: string, status: PrinterStatus) => {
+    // Check for print completion transition before updating state
+    const prevPrinter = printersRef.current.find(p => p.id === id);
+    if (prevPrinter?.status?.PrintInfo) {
+      const prevStatus = getPrintStatus(prevPrinter.status.PrintInfo.Status);
+      const newStatus = getPrintStatus(status.PrintInfo.Status);
+      if (
+        prevStatus !== 'completed' &&
+        prevStatus !== 'idle' &&
+        newStatus === 'completed'
+      ) {
+        sendPrintCompleteNotification(prevPrinter.printerName);
+      }
+    }
+
     setPrinters(prevPrinters => {
       const updatedPrinters = prevPrinters.map(p =>
         p.id === id ? { ...p, status, lastUpdate: Date.now() } : p

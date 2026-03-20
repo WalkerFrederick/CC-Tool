@@ -17,6 +17,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { PrinterCard } from '../components/PrinterCard';
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { WebView } from 'react-native-webview';
+import Slider from '@react-native-community/slider';
 import { useRoute } from '@react-navigation/native';
 import { usePrinterConnections } from '../contexts/PrinterConnectionsContext';
 import { formatTextMaxEllipsis } from '~/utils/FormatUtils';
@@ -35,7 +36,12 @@ export const PrinterDetailsScreen = ({ navigation }: any) => {
   const [sideFanState, setSideFanState] = useState(false);
   const [isWebViewInteracting, setIsWebViewInteracting] = useState(false);
   const [isFullScreen, setIsFullScreen] = useState(false);
+  const [brightness, setBrightness] = useState(1.0);
+  const [contrast, setContrast] = useState(1.0);
+  const [showVideoAdjustments, setShowVideoAdjustments] = useState(false);
   const webViewInteractionTimeout = useRef<NodeJS.Timeout | null>(null);
+  const webViewRef = useRef<WebView>(null);
+  const fullScreenWebViewRef = useRef<WebView>(null);
   const appState = useRef(AppState.currentState);
 
   // Handle app state changes to remount WebView when app comes back from background
@@ -84,6 +90,32 @@ export const PrinterDetailsScreen = ({ navigation }: any) => {
       }
     };
   }, []);
+
+  // Inject CSS filter updates into WebViews when brightness/contrast change
+  useEffect(() => {
+    const filterStr = `brightness(${brightness}) contrast(${contrast})`;
+    const js = `document.querySelector('img').style.filter='${filterStr}';true;`;
+    webViewRef.current?.injectJavaScript(js);
+    fullScreenWebViewRef.current?.injectJavaScript(js);
+  }, [brightness, contrast]);
+
+  const getVideoHtml = (videoUrl: string) => `
+    <html>
+      <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes">
+        <style>
+          body, html { margin: 0; padding: 0; width: 100%; height: 100%; background-color: black; overflow: hidden; }
+          img { width: 100%; height: 100%; object-fit: contain; filter: brightness(${brightness}) contrast(${contrast}); }
+        </style>
+      </head>
+      <body><img src="http://${videoUrl}" /></body>
+    </html>
+  `;
+
+  const handleResetVideoAdjustments = () => {
+    setBrightness(1.0);
+    setContrast(1.0);
+  };
 
   const handleBackPress = () => {
     navigation.goBack();
@@ -361,15 +393,16 @@ export const PrinterDetailsScreen = ({ navigation }: any) => {
               {printer.videoUrl ? (
                 <>
                   <WebView
+                    ref={webViewRef}
                     key={webViewKey}
-                    source={{ uri: 'http://' + printer.videoUrl }}
+                    source={{ html: getVideoHtml(printer.videoUrl) }}
                     style={{
                       flex: 1,
                       backgroundColor: 'transparent',
                       margin: 0,
                       padding: 0,
                     }}
-                    javaScriptEnabled={false}
+                    javaScriptEnabled={true}
                     domStorageEnabled={false}
                     scalesPageToFit={true}
                     allowsInlineMediaPlayback={true}
@@ -410,6 +443,95 @@ export const PrinterDetailsScreen = ({ navigation }: any) => {
                 </View>
               )}
             </View>
+
+            {/* Video Adjustments Panel */}
+            {printer.videoUrl && (
+              <View className="bg-white dark:bg-gray-900 rounded-lg border border-gray-300 dark:border-gray-700 mb-2">
+                <TouchableOpacity
+                  onPress={() => setShowVideoAdjustments(!showVideoAdjustments)}
+                  className="flex-row items-center justify-between p-4"
+                  activeOpacity={0.7}
+                >
+                  <View className="flex-row items-center">
+                    <Ionicons
+                      name="options-outline"
+                      size={24}
+                      color="#6B7280"
+                    />
+                    <Text className="ml-3 text-gray-800 dark:text-gray-200 font-semibold text-lg">
+                      Video Adjustments
+                    </Text>
+                  </View>
+                  <Ionicons
+                    name={showVideoAdjustments ? 'chevron-up' : 'chevron-down'}
+                    size={20}
+                    color="#6B7280"
+                  />
+                </TouchableOpacity>
+                {showVideoAdjustments && (
+                  <View className="px-4 pb-4">
+                    {/* Brightness Slider */}
+                    <View className="mb-3">
+                      <View className="flex-row items-center justify-between mb-1">
+                        <View className="flex-row items-center">
+                          <Ionicons name="sunny-outline" size={18} color="#6B7280" />
+                          <Text className="ml-2 text-gray-700 dark:text-gray-300 font-medium">
+                            Brightness
+                          </Text>
+                        </View>
+                        <Text className="text-gray-500 dark:text-gray-400 text-sm">
+                          {brightness.toFixed(2)}x
+                        </Text>
+                      </View>
+                      <Slider
+                        minimumValue={0.2}
+                        maximumValue={3.0}
+                        step={0.05}
+                        value={brightness}
+                        onValueChange={setBrightness}
+                        minimumTrackTintColor="#3B82F6"
+                        maximumTrackTintColor="#D1D5DB"
+                        thumbTintColor="#3B82F6"
+                      />
+                    </View>
+                    {/* Contrast Slider */}
+                    <View className="mb-3">
+                      <View className="flex-row items-center justify-between mb-1">
+                        <View className="flex-row items-center">
+                          <Ionicons name="contrast-outline" size={18} color="#6B7280" />
+                          <Text className="ml-2 text-gray-700 dark:text-gray-300 font-medium">
+                            Contrast
+                          </Text>
+                        </View>
+                        <Text className="text-gray-500 dark:text-gray-400 text-sm">
+                          {contrast.toFixed(2)}x
+                        </Text>
+                      </View>
+                      <Slider
+                        minimumValue={0.2}
+                        maximumValue={3.0}
+                        step={0.05}
+                        value={contrast}
+                        onValueChange={setContrast}
+                        minimumTrackTintColor="#3B82F6"
+                        maximumTrackTintColor="#D1D5DB"
+                        thumbTintColor="#3B82F6"
+                      />
+                    </View>
+                    {/* Reset Button */}
+                    <TouchableOpacity
+                      onPress={handleResetVideoAdjustments}
+                      className="self-end px-4 py-1.5 rounded-md bg-gray-200 dark:bg-gray-700"
+                      activeOpacity={0.7}
+                    >
+                      <Text className="text-gray-600 dark:text-gray-300 font-medium text-sm">
+                        Reset
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
+              </View>
+            )}
 
             {/* Main Printer Card */}
             <PrinterCard
@@ -537,19 +659,27 @@ export const PrinterDetailsScreen = ({ navigation }: any) => {
       >
         <SafeAreaView className="flex-1 justify-center items-center bg-black">
           <WebView
+            ref={fullScreenWebViewRef}
             source={{
               html: `
                     <html>
                       <head>
                         <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=3.0, user-scalable=yes">
                         <style>
-                          body, html, img {
+                          body, html {
                             margin: 0;
                             padding: 0;
                             width: 100%;
                             height: 100%;
                             background-color: black;
+                          }
+                          img {
+                            margin: 0;
+                            padding: 0;
+                            width: 100%;
+                            height: 100%;
                             object-fit: contain;
+                            filter: brightness(${brightness}) contrast(${contrast});
                           }
                         </style>
                       </head>
@@ -564,6 +694,7 @@ export const PrinterDetailsScreen = ({ navigation }: any) => {
               height: Dimensions.get('window').width,
               transform: [{ rotate: '90deg' }],
             }}
+            javaScriptEnabled={true}
             scalesPageToFit={true}
             scrollEnabled={true}
             bounces={false}

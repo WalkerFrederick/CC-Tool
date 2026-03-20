@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Alert,
   Linking,
+  Switch,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Header } from '../components/Header';
@@ -13,9 +14,23 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../contexts/ThemeContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Constants from 'expo-constants';
+import {
+  getNotificationsEnabled,
+  setNotificationsEnabled,
+} from '../utils/NotificationUtils';
 
 export const SettingsScreen = () => {
   const { theme, setTheme } = useTheme();
+  const [notificationsEnabled, setNotificationsEnabledState] = useState(true);
+
+  useEffect(() => {
+    getNotificationsEnabled().then(setNotificationsEnabledState);
+  }, []);
+
+  const handleToggleNotifications = async (value: boolean) => {
+    setNotificationsEnabledState(value);
+    await setNotificationsEnabled(value);
+  };
 
   const handleThemePress = () => {
     Alert.alert('Select Theme', 'Choose your preferred theme', [
@@ -139,6 +154,32 @@ export const SettingsScreen = () => {
                 </Text>
                 <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
               </View>
+            </TouchableOpacity>
+            <TouchableOpacity
+              className="flex-row items-center justify-between rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4"
+              onPress={() => handleToggleNotifications(!notificationsEnabled)}
+            >
+              <View className="flex-row items-center flex-1">
+                <Ionicons
+                  name="notifications-outline"
+                  size={24}
+                  color="#6B7280"
+                />
+                <View className="ml-3 flex-1">
+                  <Text className="font-medium text-gray-800 dark:text-gray-200">
+                    Print Notifications
+                  </Text>
+                  <Text className="text-sm text-gray-500 dark:text-gray-400">
+                    Notify when a print finishes
+                  </Text>
+                </View>
+              </View>
+              <Switch
+                value={notificationsEnabled}
+                onValueChange={handleToggleNotifications}
+                trackColor={{ false: '#767577', true: '#6366f1' }}
+                thumbColor={notificationsEnabled ? '#ffffff' : '#f4f3f4'}
+              />
             </TouchableOpacity>
             <TouchableOpacity
               className="flex-row items-center justify-between rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4"
