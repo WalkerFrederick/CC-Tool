@@ -155,8 +155,9 @@ export const SettingsScreen = () => {
                 <Ionicons name="chevron-forward" size={20} color="#9CA3AF" />
               </View>
             </TouchableOpacity>
-            <View
+            <TouchableOpacity
               className="flex-row items-center justify-between rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4"
+              onPress={() => handleToggleNotifications(!notificationsEnabled)}
             >
               <View className="flex-row items-center flex-1">
                 <Ionicons
@@ -179,7 +180,7 @@ export const SettingsScreen = () => {
                 trackColor={{ false: '#767577', true: '#6366f1' }}
                 thumbColor={notificationsEnabled ? '#ffffff' : '#f4f3f4'}
               />
-            </View>
+            </TouchableOpacity>
             <TouchableOpacity
               className="flex-row items-center justify-between rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4"
               onPress={handleResetWelcomeFlow}
