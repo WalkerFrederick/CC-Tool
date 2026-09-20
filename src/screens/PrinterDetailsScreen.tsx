@@ -6,7 +6,6 @@ import {
   Pressable,
   RefreshControl,
   ScrollView,
-  Text,
   TextInput,
   View,
 } from 'react-native';
@@ -22,6 +21,7 @@ import {
   Button,
   EmptyState,
   SearchField,
+  Text,
   Thumb,
   ui,
   usePalette,
@@ -316,7 +316,7 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
         </View>
         {saved && (
           <Text style={{ color: c.accent, fontSize: 12 }}>
-            Offline gespeichert · {sizeText(saved.bytes)}
+            {tr('Offline gespeichert ·')} {sizeText(saved.bytes)}
           </Text>
         )}
       </View>
@@ -450,7 +450,7 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
       </View>
       <Text style={{ color: c.muted, fontSize: 12 }}>
         {item.printedLayers ?? '—'} / {item.layers ?? '—'} {tr('Schichten')} ·
-        Timelapse: {videoStatusText(item.videoStatus)}
+        {tr('· Timelapse:')} {videoStatusText(item.videoStatus)}
       </Text>
     </Pressable>
   );
@@ -1425,12 +1425,13 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
                   {tr(setting.label)}
                 </Text>
                 <Text style={[ui.body, { color: c.muted }]}>
-                  Zielwert von {setting.key === 'PrintSpeedPct' ? 10 : 0} bis{' '}
+                  {tr('Zielwert von')}{' '}
+                  {setting.key === 'PrintSpeedPct' ? 10 : 0} {tr('bis')}{' '}
                   {setting.max}{' '}
                   {setting.fan || setting.key === 'PrintSpeedPct' ? '%' : '°C'}
                   {setting.fan || setting.key === 'PrintSpeedPct'
                     ? ''
-                    : '. 0 schaltet die Heizung aus.'}
+                    : tr('. 0 schaltet die Heizung aus.')}
                 </Text>
                 <TextInput
                   accessibilityLabel={tr('Zielwert')}

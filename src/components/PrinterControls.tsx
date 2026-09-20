@@ -6,7 +6,6 @@ import {
   StatusBar,
   StyleSheet,
   Switch,
-  Text,
   View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,7 +18,7 @@ import * as NavigationBar from 'expo-navigation-bar';
 import { cameraDocument } from '../utils/camera';
 import { latestValueSender } from '../utils/latestValueSender';
 import { tr } from '../i18n';
-import { Button, ui, usePalette } from './StudioUI';
+import { Button, Text, ui, usePalette } from './StudioUI';
 
 export function LiveCamera({
   host,

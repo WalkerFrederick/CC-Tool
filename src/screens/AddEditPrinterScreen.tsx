@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { ScrollView, Text, TextInput, View } from 'react-native';
+import { ScrollView, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { usePrinterConnections } from '../contexts/PrinterConnectionsContext';
-import { Button, ui, usePalette } from '../components/StudioUI';
+import { Button, Text, ui, usePalette } from '../components/StudioUI';
 import { checkLocalNetworkPermission } from '../utils/LocalNetworkUtils';
 import { tr } from '../i18n';
 export function AddEditPrinterScreen({ navigation }: any) {

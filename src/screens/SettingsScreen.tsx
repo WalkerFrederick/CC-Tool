@@ -1,7 +1,7 @@
 import React from 'react';
-import { Linking, ScrollView, Text, View } from 'react-native';
+import { Linking, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Button, ui, usePalette } from '../components/StudioUI';
+import { Button, Text, ui, usePalette } from '../components/StudioUI';
 import { useTheme } from '../contexts/ThemeContext';
 import { languages, tr, useLanguage } from '../i18n';
 export function SettingsScreen({ navigation }: any) {
@@ -70,7 +70,7 @@ export function SettingsScreen({ navigation }: any) {
           </Text>
         </View>
         <Text style={[ui.heading, { color: c.text }]}>
-          CC Tool Studio · 2.2.0
+          CC Tool Studio · 2.2.1
         </Text>
         <Text style={[ui.body, { color: c.muted }]}>
           {tr('Weiterentwicklung von CC-Tool (MIT). Protokollreferenzen:')}{' '}

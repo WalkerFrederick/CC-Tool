@@ -4,13 +4,29 @@ import {
   Image,
   Pressable,
   StyleSheet,
-  Text,
+  Text as NativeText,
+  type TextProps,
   TextInput,
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../contexts/ThemeContext';
 import { tr } from '../i18n';
+
+function localizedChild(child: React.ReactNode): React.ReactNode {
+  if (typeof child !== 'string') return child;
+  const leading = child.match(/^\s*/)?.[0] || '';
+  const trailing = child.match(/\s*$/)?.[0] || '';
+  const value = child.trim().replace(/\s+/g, ' ');
+  return value ? `${leading}${tr(value)}${trailing}` : child;
+}
+export function Text({ children, ...props }: TextProps) {
+  return (
+    <NativeText {...props}>
+      {React.Children.map(children, localizedChild)}
+    </NativeText>
+  );
+}
 
 export function usePalette() {
   const { colorScheme } = useTheme();

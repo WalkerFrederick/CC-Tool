@@ -1,8 +1,8 @@
 import React from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { useEvent } from 'expo';
-import { usePalette } from './StudioUI';
+import { Text, usePalette } from './StudioUI';
 import { tr } from '../i18n';
 
 export function TimelapsePlayer({ uri }: { uri: string }) {

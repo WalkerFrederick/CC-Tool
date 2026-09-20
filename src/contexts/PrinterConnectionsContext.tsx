@@ -81,16 +81,19 @@ export function PrinterConnectionsProvider({
         );
       const key = requestId();
       return new Promise((resolve, reject) => {
-        const timer = setTimeout(() => {
-          delete pending.current[key];
-          reject(
-            new Error(
-              [128, 129, 130, 131, 192, 259, 387, 403].includes(cmd)
-                ? 'Keine Bestätigung vom Drucker. Der Befehl könnte angekommen sein. Bitte den Druckerstatus prüfen, bevor du erneut sendest.'
-                : 'Der Drucker antwortet nicht auf diese Anfrage. Bitte erneut laden.'
-            )
-          );
-        }, cmd === 323 ? 120000 : 15000);
+        const timer = setTimeout(
+          () => {
+            delete pending.current[key];
+            reject(
+              new Error(
+                [128, 129, 130, 131, 192, 259, 387, 403].includes(cmd)
+                  ? 'Keine Bestätigung vom Drucker. Der Befehl könnte angekommen sein. Bitte den Druckerstatus prüfen, bevor du erneut sendest.'
+                  : 'Der Drucker antwortet nicht auf diese Anfrage. Bitte erneut laden.'
+              )
+            );
+          },
+          cmd === 323 ? 120000 : 15000
+        );
         pending.current[key] = {
           printerId: id,
           cmd,

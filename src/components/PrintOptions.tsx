@@ -4,13 +4,12 @@ import {
   Modal,
   ScrollView,
   Switch,
-  Text,
   TextInput,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { PrinterFile } from '../types';
-import { Button, Thumb, ui, usePalette } from './StudioUI';
+import { Button, Text, Thumb, ui, usePalette } from './StudioUI';
 import { durationText, printPayload, sizeText } from '../utils/sdcp';
 import type { Payload } from '../utils/sdcp';
 import { tr } from '../i18n';
