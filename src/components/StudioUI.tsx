@@ -11,24 +11,15 @@ import {
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../contexts/ThemeContext';
-import { tr } from '../i18n';
+import { tr, useLanguage } from '../i18n';
 
-function localizedChild(child: React.ReactNode): React.ReactNode {
-  if (typeof child !== 'string') return child;
-  const leading = child.match(/^\s*/)?.[0] || '';
-  const trailing = child.match(/\s*$/)?.[0] || '';
-  const value = child.trim().replace(/\s+/g, ' ');
-  return value ? `${leading}${tr(value)}${trailing}` : child;
-}
 export function Text({ children, ...props }: TextProps) {
-  return (
-    <NativeText {...props}>
-      {React.Children.map(children, localizedChild)}
-    </NativeText>
-  );
+  return <NativeText {...props}>{children}</NativeText>;
 }
 
 export function usePalette() {
+  // Subscribe every Studio screen to language changes without remounting it.
+  useLanguage();
   const { colorScheme } = useTheme();
   return colorScheme === 'dark'
     ? {
@@ -122,7 +113,15 @@ export function Button({
       ) : icon ? (
         <Ionicons name={icon} size={18} color={color} />
       ) : null}
-      <Text style={{ color, fontSize: 14, fontWeight: '700' }}>
+      <Text
+        style={{
+          color,
+          fontSize: 14,
+          fontWeight: '700',
+          flexShrink: 1,
+          textAlign: 'center',
+        }}
+      >
         {tr(label)}
       </Text>
     </Pressable>

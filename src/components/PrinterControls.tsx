@@ -95,7 +95,9 @@ export function LiveCamera({
       fullscreen
         ? ScreenOrientation.OrientationLock.DEFAULT
         : ScreenOrientation.OrientationLock.PORTRAIT_UP
-    ).catch(() => setError('Bildschirmdrehung konnte nicht aktiviert werden.'));
+    ).catch(() =>
+      setError(tr('Bildschirmdrehung konnte nicht aktiviert werden.'))
+    );
     return () => {
       void ScreenOrientation.lockAsync(
         ScreenOrientation.OrientationLock.PORTRAIT_UP
@@ -152,12 +154,14 @@ export function LiveCamera({
         bounces={false}
         overScrollMode="never"
         onMessage={() =>
-          setError('Kamera nicht erreichbar. Bitte erneut einschalten.')
+          setError(tr('Kamera nicht erreichbar. Bitte erneut einschalten.'))
         }
         originWhitelist={['http://*', 'https://*']}
         onError={() =>
           setError(
-            'Kamera nicht erreichbar. Aus- und Einschalten versucht es erneut.'
+            tr(
+              'Kamera nicht erreichbar. Aus- und Einschalten versucht es erneut.'
+            )
           )
         }
       />
@@ -165,7 +169,9 @@ export function LiveCamera({
   return (
     <View style={[ui.card, { backgroundColor: c.card, borderColor: c.line }]}>
       <View style={ui.between}>
-        <Text style={[ui.heading, { color: c.text }]}>{tr('Live-Kamera')}</Text>
+        <Text style={[ui.heading, { color: c.text, flex: 1 }]}>
+          {tr('Live-Kamera')}
+        </Text>
         <Switch
           accessibilityLabel={tr('Live-Kamera aktivieren')}
           value={enabled}
@@ -212,7 +218,9 @@ export function LiveCamera({
         </>
       )}
       <View style={ui.between}>
-        <Text style={{ color: c.text }}>{tr('Bauraumbeleuchtung')}</Text>
+        <Text style={{ color: c.text, flex: 1 }}>
+          {tr('Bauraumbeleuchtung')}
+        </Text>
         <Switch
           accessibilityLabel={tr('Bauraumbeleuchtung')}
           value={lightOn}
@@ -367,7 +375,7 @@ export function FanSlider({
   return (
     <View style={{ gap: 5 }}>
       <View style={ui.between}>
-        <Text style={{ color: c.text }}>{tr(label)}</Text>
+        <Text style={{ color: c.text, flex: 1 }}>{tr(label)}</Text>
         <View style={ui.row}>
           <Text style={{ color: c.accent }}>{draft} %</Text>
           <Pressable

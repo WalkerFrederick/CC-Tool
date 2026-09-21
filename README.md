@@ -2,17 +2,21 @@
 
 Studio fork of [WalkerFrederick/CC-Tool](https://github.com/WalkerFrederick/CC-Tool), published by leonsuv.
 
-**[Download the latest Android APK (2.2.1)](https://github.com/leonsuv/CC-Tool/releases/latest)** · [All releases](https://github.com/leonsuv/CC-Tool/releases)
+**[Download the latest Android APK (2.2.2)](https://github.com/leonsuv/CC-Tool/releases/latest)** · [All releases](https://github.com/leonsuv/CC-Tool/releases)
 
 Install the APK from release assets. Android 7+ on ARM32/ARM64. These builds use a development signing key, excluded from the repository. Versions 2.0.0 and 2.1.0 are archived binaries without preserved matching source snapshots; 2.1.1 is the first committed Studio source baseline. See `docs/releases/` for provenance and limitations.
 
+## Studio 2.2.2 update
+
+All eight language catalogs now contain the same 252 messages, including dynamic confirmations, validation errors, safety warnings and accessibility labels. Explicit UI translation preserves filenames, printer names and line breaks. Mounted screens update immediately when switching language. Longer labels wrap within camera, fan and print-option layouts. See [release notes and verification scope](docs/releases/2.2.2.md).
+
 ## Studio 2.2.1 update
 
-Consistent localization across active screens, controls, dialogs, statuses, empty states and accessibility labels. German, English, French, Ukrainian, Russian, Simplified Chinese, Spanish and Italian can be selected in Settings; unsupported secondary messages consistently fall back to English instead of mixing in German.
+Expanded localization coverage, but the six additional languages still depended on English fallback for many messages. Superseded by 2.2.2.
 
 ## Studio 2.2.0 update
 
-Internationalization (i18n) support: Full English and German translations for all screens, print options, controls, and timelapse playback. See [release notes](docs/releases/2.2.0.md).
+Initial language selection and translation support. Coverage and language-switching issues were subsequently addressed in 2.2.2. See [original release notes](docs/releases/2.2.0.md).
 
 ## Studio 2.1.3 update
 
@@ -59,7 +63,7 @@ cd android
 NODE_ENV=production ./gradlew :app:assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
 ```
 
-Output: `android/app/build/outputs/apk/release/app-release.apk`. Release includes its JavaScript bundle. No Metro server is required. Current source: version code 14, version 2.2.1; Android 7+ on ARM32/ARM64. Local prebuild creates a development keystore; it will not match the private local key used for published APKs. Configure your own release signing for redistribution.
+Output: `android/app/build/outputs/apk/release/app-release.apk`. Release includes its JavaScript bundle. No Metro server is required. Current source: version code 15, version 2.2.2; Android 7+ on ARM32/ARM64. Local prebuild creates a development keystore; it will not match the private local key used for published APKs. Configure your own release signing for redistribution.
 
 ### Verification
 

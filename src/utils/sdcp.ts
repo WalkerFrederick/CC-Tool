@@ -1,5 +1,5 @@
 import type { PrinterFile, PrintTask } from '../types';
-import { locale, tr } from '../i18n';
+import { tr } from '../i18n/core';
 
 export type Payload = Record<string, any>;
 const number = (...values: unknown[]): number | undefined => {
@@ -49,7 +49,9 @@ export function parseFiles(payload: Payload, folder: string): PrinterFile[] {
   const list = payload.FileList ?? payload.Files ?? payload.List;
   if (!Array.isArray(list))
     throw new Error(
-      'Der Drucker hat keine lesbare Dateiliste geliefert. Bitte erneut laden.'
+      tr(
+        'Der Drucker hat keine lesbare Dateiliste geliefert. Bitte erneut laden.'
+      )
     );
   return list.flatMap((entry: any) => {
     const raw = typeof entry === 'string' ? { name: entry } : entry || {};
@@ -83,7 +85,7 @@ export function parseFiles(payload: Payload, folder: string): PrinterFile[] {
 export function parseHistory(payload: Payload): PrintTask[] {
   const list = payload.HistoryDetailList;
   if (!Array.isArray(list))
-    throw new Error('Druckdetails konnten nicht gelesen werden.');
+    throw new Error(tr('Druckdetails konnten nicht gelesen werden.'));
   return list
     .flatMap((raw: any) => {
       const id = string(raw.TaskId, raw.Id);
@@ -101,7 +103,9 @@ export function parseHistory(payload: Payload): PrintTask[] {
       return [
         {
           id,
-          name: path ? basename(path) : `Druck ${id.slice(0, 8)}`,
+          name: path
+            ? basename(path)
+            : tr('Druck {id}', { id: id.slice(0, 8) }),
           path,
           status:
             raw.TaskStatus !== undefined
@@ -148,23 +152,31 @@ export const videoStatusText = (status: number) =>
 export const durationText = (seconds?: number) =>
   seconds === undefined
     ? '—'
-    : `${Math.floor(Math.max(0, seconds) / 3600)} h ${Math.floor((Math.max(0, seconds) % 3600) / 60)} min`;
+    : tr('{hours} h {minutes} min', {
+        hours: Math.floor(Math.max(0, seconds) / 3600),
+        minutes: Math.floor((Math.max(0, seconds) % 3600) / 60),
+      });
 export const sizeText = (bytes?: number) =>
   bytes === undefined
     ? '—'
     : bytes < 1048576
       ? `${Math.round(bytes / 1024)} KB`
       : `${(bytes / 1048576).toFixed(1)} MB`;
-export const dateText = (time?: number) =>
-  time
-    ? new Date(time < 1e12 ? time * 1000 : time).toLocaleString(locale(), {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-      })
-    : tr('Datum nicht verfügbar');
+export const dateText = (time?: number) => {
+  if (!time) return tr('Datum nicht verfügbar');
+  const date = new Date(time < 1e12 ? time * 1000 : time);
+  if (!Number.isFinite(date.getTime())) return tr('Datum nicht verfügbar');
+  const pad = (value: number) => String(value).padStart(2, '0');
+  // Some Android builds silently fall back to English for unsupported Intl locales.
+  // Use the app's explicit date pattern, retaining the device's local time zone.
+  return tr('{day}.{month}.{year}, {hour}:{minute}', {
+    day: pad(date.getDate()),
+    month: pad(date.getMonth() + 1),
+    year: date.getFullYear(),
+    hour: pad(date.getHours()),
+    minute: pad(date.getMinutes()),
+  });
+};
 export const statusText = (status?: number) =>
   tr(
     (
@@ -191,7 +203,9 @@ export const statusText = (status?: number) =>
         22: 'Resonanztest abgeschlossen',
       } as Record<number, string>
     )[status ?? -1] ||
-      (status === undefined ? 'Status wird geladen' : `Status ${status}`)
+      (status === undefined
+        ? 'Status wird geladen'
+        : tr('Status {code}', { code: status }))
   );
 
 export function printPayload(
@@ -202,7 +216,7 @@ export function printPayload(
   platform: number
 ): Payload {
   if (file.directory || !/\.(gcode|goo)$/i.test(file.path))
-    throw new Error('Bitte eine druckbare G-Code-Datei auswählen.');
+    throw new Error(tr('Bitte eine druckbare G-Code-Datei auswählen.'));
   if (
     !/^\d+$/.test(layer) ||
     !Number.isSafeInteger(Number(layer)) ||
@@ -210,7 +224,7 @@ export function printPayload(
     (file.layers !== undefined && Number(layer) >= file.layers)
   )
     throw new Error(
-      'Die Startschicht muss zwischen 0 und der letzten Schicht liegen.'
+      tr('Die Startschicht muss zwischen 0 und der letzten Schicht liegen.')
     );
   return {
     Filename: file.path,

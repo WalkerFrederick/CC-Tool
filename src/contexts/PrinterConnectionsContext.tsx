@@ -1,3 +1,4 @@
+import { tr } from '../i18n/core';
 import React, {
   createContext,
   useCallback,
@@ -57,8 +58,8 @@ export function PrinterConnectionsProvider({
     }));
     void AsyncStorage.setItem('printers', JSON.stringify(data)).catch(() =>
       Alert.alert(
-        'Speichern fehlgeschlagen',
-        'Die Druckerliste konnte nicht gespeichert werden.'
+        tr('Speichern fehlgeschlagen'),
+        tr('Die Druckerliste konnte nicht gespeichert werden.')
       )
     );
   }, []);
@@ -76,7 +77,9 @@ export function PrinterConnectionsProvider({
       if (!ws || ws.readyState !== WebSocket.OPEN)
         return Promise.reject(
           new Error(
-            'Drucker offline. Bitte im selben WLAN verbinden und erneut versuchen.'
+            tr(
+              'Drucker offline. Bitte im selben WLAN verbinden und erneut versuchen.'
+            )
           )
         );
       const key = requestId();
@@ -86,9 +89,11 @@ export function PrinterConnectionsProvider({
             delete pending.current[key];
             reject(
               new Error(
-                [128, 129, 130, 131, 192, 259, 387, 403].includes(cmd)
-                  ? 'Keine Bestätigung vom Drucker. Der Befehl könnte angekommen sein. Bitte den Druckerstatus prüfen, bevor du erneut sendest.'
-                  : 'Der Drucker antwortet nicht auf diese Anfrage. Bitte erneut laden.'
+                tr(
+                  [128, 129, 130, 131, 192, 259, 387, 403].includes(cmd)
+                    ? 'Keine Bestätigung vom Drucker. Der Befehl könnte angekommen sein. Bitte den Druckerstatus prüfen, bevor du erneut sendest.'
+                    : 'Der Drucker antwortet nicht auf diese Anfrage. Bitte erneut laden.'
+                )
               )
             );
           },
@@ -121,7 +126,7 @@ export function PrinterConnectionsProvider({
         } catch {
           clearTimeout(timer);
           delete pending.current[key];
-          reject(new Error('Die Verbindung wurde unterbrochen.'));
+          reject(new Error(tr('Die Verbindung wurde unterbrochen.')));
         }
       });
     },
@@ -140,7 +145,7 @@ export function PrinterConnectionsProvider({
         old.close();
       }
       clearInterval(timers.current[id]);
-      failPending(id, 'Verbindung wird neu aufgebaut.');
+      failPending(id, tr('Verbindung wird neu aufgebaut.'));
       update(id, { connectionStatus: 'connecting', videoUrl: undefined });
       const ws = new WebSocket(`ws://${printer.ipAddress}/websocket`);
       sockets.current[id] = ws;
@@ -213,8 +218,13 @@ export function PrinterConnectionsProvider({
             delete pending.current[key];
             const reason =
               Number(payload.Ack) === 2 && request.cmd === 128
-                ? 'Datei nicht gefunden. Bitte die Dateiliste aktualisieren.'
-                : `Der Drucker hat die Anfrage abgelehnt (Code ${payload.Ack}). Die Funktion kann vom aktuellen Druckzustand oder der Firmware abhängen.`;
+                ? tr(
+                    'Datei nicht gefunden. Bitte die Dateiliste aktualisieren.'
+                  )
+                : tr(
+                    'Der Drucker hat die Anfrage abgelehnt (Code {code}). Die Funktion kann vom aktuellen Druckzustand oder der Firmware abhängen.',
+                    { code: payload.Ack }
+                  );
             request.reject(new Error(reason));
             return;
           }
@@ -245,7 +255,10 @@ export function PrinterConnectionsProvider({
         clearTimeout(timeout);
         clearInterval(timers.current[id]);
         update(id, { connectionStatus: 'error' });
-        failPending(id, 'Netzwerkfehler. Bitte die Druckerverbindung prüfen.');
+        failPending(
+          id,
+          tr('Netzwerkfehler. Bitte die Druckerverbindung prüfen.')
+        );
       };
       ws.onclose = () => {
         clearTimeout(timeout);
@@ -256,7 +269,7 @@ export function PrinterConnectionsProvider({
         )?.connectionStatus;
         if (state !== 'error' && state !== 'timeout')
           update(id, { connectionStatus: 'disconnected', videoUrl: undefined });
-        failPending(id, 'Die Verbindung zum Drucker wurde getrennt.');
+        failPending(id, tr('Die Verbindung zum Drucker wurde getrennt.'));
       };
     },
     [failPending, requestFeature, update, save]
@@ -281,8 +294,8 @@ export function PrinterConnectionsProvider({
       })
       .catch(() =>
         Alert.alert(
-          'Druckerliste nicht lesbar',
-          'Bitte den Drucker erneut hinzufügen.'
+          tr('Druckerliste nicht lesbar'),
+          tr('Bitte den Drucker erneut hinzufügen.')
         )
       );
     const subscription = AppState.addEventListener('change', state => {
@@ -295,7 +308,7 @@ export function PrinterConnectionsProvider({
       alive.current = false;
       subscription.remove();
       Object.keys(socketMap).forEach(id => {
-        failPending(id, 'Verbindung beendet.');
+        failPending(id, tr('Verbindung beendet.'));
         socketMap[id].close();
       });
       Object.values(timerMap).forEach(clearInterval);
@@ -308,10 +321,10 @@ export function PrinterConnectionsProvider({
       .replace(/\/.*$/, '');
     if (!/^[a-zA-Z0-9.-]+(?::\d{1,5})?$/.test(ipAddress))
       throw new Error(
-        'Bitte eine gültige IP-Adresse oder einen Hostnamen eingeben.'
+        tr('Bitte eine gültige IP-Adresse oder einen Hostnamen eingeben.')
       );
     if (printerRef.current.some(p => p.ipAddress === ipAddress))
-      throw new Error('Dieser Drucker ist bereits gespeichert.');
+      throw new Error(tr('Dieser Drucker ist bereits gespeichert.'));
     const printer: Printer = {
       id: requestId(),
       printerName: printerName.trim(),
@@ -328,7 +341,7 @@ export function PrinterConnectionsProvider({
     delete sockets.current[id];
     ws?.close();
     clearInterval(timers.current[id]);
-    failPending(id, 'Drucker entfernt.');
+    failPending(id, tr('Drucker entfernt.'));
     printerRef.current = printerRef.current.filter(p => p.id !== id);
     setPrinters(printerRef.current);
     save();
@@ -339,7 +352,7 @@ export function PrinterConnectionsProvider({
   );
   const sendCommand = (id: string, command: any) => {
     void requestFeature(id, command.Data.Cmd, command.Data.Data).catch(error =>
-      Alert.alert('Anfrage fehlgeschlagen', error.message)
+      Alert.alert(tr('Anfrage fehlgeschlagen'), error.message)
     );
   };
   return (

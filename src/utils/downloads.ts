@@ -1,3 +1,4 @@
+import { tr } from '../i18n/core';
 import * as FileSystem from 'expo-file-system';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { PrintTask } from '../types';
@@ -69,7 +70,7 @@ export function startVideoDownload(
       );
       try {
         const result = await download.downloadAsync();
-        if (!result) throw new Error('Download abgebrochen.');
+        if (!result) throw new Error(tr('Download abgebrochen.'));
         if (result.status !== 200)
           throw new Error(
             `Download fehlgeschlagen (HTTP ${result.status}). Bitte das Video erneut öffnen.`
@@ -78,17 +79,19 @@ export function startVideoDownload(
           ([header]) => header.toLowerCase() === 'content-type'
         )?.[1];
         if (contentType && /text\/|application\/json/i.test(contentType))
-          throw new Error('Der Drucker hat kein Video zurückgegeben.');
+          throw new Error(tr('Der Drucker hat kein Video zurückgegeben.'));
         const info = await FileSystem.getInfoAsync(result.uri);
         if (!info.exists || info.size === 0)
-          throw new Error('Der Download enthält keine Videodaten.');
+          throw new Error(tr('Der Download enthält keine Videodaten.'));
         await FileSystem.moveAsync({ from: result.uri, to: uri });
         return { uri, bytes: info.size };
       } catch (error) {
         const message = (error as Error).message;
         if (/ExponentFileSystem|Call to function|java\./.test(message))
           throw new Error(
-            'Das Video konnte nicht gespeichert werden. Bitte die Verbindung und den freien Speicher prüfen und erneut versuchen.'
+            tr(
+              'Das Video konnte nicht gespeichert werden. Bitte die Verbindung und den freien Speicher prüfen und erneut versuchen.'
+            )
           );
         throw error;
       } finally {

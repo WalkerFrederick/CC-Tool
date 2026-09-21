@@ -46,7 +46,7 @@ export function AddEditPrinterScreen({ navigation }: any) {
             style={[ui.input, { borderColor: c.line, color: c.text }]}
           />
           <Text style={{ color: c.text, fontWeight: '600' }}>
-            IP-Adresse oder Hostname
+            {tr('IP-Adresse oder Hostname')}
           </Text>
           <TextInput
             accessibilityLabel={tr('IP-Adresse')}

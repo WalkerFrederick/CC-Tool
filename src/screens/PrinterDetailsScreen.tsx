@@ -159,20 +159,20 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
   const command = (cmd: number, label: string) =>
     void run(label, async () => {
       await requestFeature(printerId, cmd);
-      setNotice(`${label} bestätigt.`);
+      setNotice(tr('{action} bestätigt.', { action: tr(label) }));
     });
   const deleteFile = (file: PrinterFile) => {
     if (active && basename(print?.Filename || '') === file.name) {
-      setFailure('Die aktuell gedruckte Datei kann nicht gelöscht werden.');
+      setFailure(tr('Die aktuell gedruckte Datei kann nicht gelöscht werden.'));
       return;
     }
     Alert.alert(
-      'Datei löschen?',
-      `${file.name}\n\nDie Datei wird dauerhaft vom Drucker entfernt.`,
+      tr('Datei löschen?'),
+      `${file.name}\n\n${tr('Die Datei wird dauerhaft vom Drucker entfernt.')}`,
       [
-        { text: 'Behalten', style: 'cancel' },
+        { text: tr('Behalten'), style: 'cancel' },
         {
-          text: 'Löschen',
+          text: tr('Löschen'),
           style: 'destructive',
           onPress: () =>
             void run('delete', async () => {
@@ -180,7 +180,7 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
                 FileList: [file.path],
                 FolderList: [],
               });
-              setNotice('Datei gelöscht.');
+              setNotice(tr('Datei gelöscht.'));
               await library.loadFiles(library.folder);
             }),
         },
@@ -189,17 +189,21 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
   };
   const prepareVideo = async (task: PrintTask) => {
     if (!task.videoPath)
-      throw new Error('Der Drucker meldet keinen Videopfad für diesen Druck.');
+      throw new Error(
+        tr('Der Drucker meldet keinen Videopfad für diesen Druck.')
+      );
     const result = await requestFeature(printerId, 323, {
       Url: [task.videoPath],
     });
     const path = Array.isArray(result.Data) ? result.Data[0] : result.VideoUrl;
     if (typeof path !== 'string' || !path)
       throw new Error(
-        'Der Drucker konnte das Video nicht freigeben. Bitte später erneut versuchen.'
+        tr(
+          'Der Drucker konnte das Video nicht freigeben. Bitte später erneut versuchen.'
+        )
       );
     const uri = mediaUrl(host, path);
-    if (!uri) throw new Error('Die Video-Adresse wird nicht unterstützt.');
+    if (!uri) throw new Error(tr('Die Video-Adresse wird nicht unterstützt.'));
     return uri;
   };
   const watchVideo = (task: PrintTask) =>
@@ -239,7 +243,7 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
       if (downloadRef.current) return;
       const existing = localVideo(task);
       if (existing) {
-        setNotice('Dieses Video ist bereits offline gespeichert.');
+        setNotice(tr('Dieses Video ist bereits offline gespeichert.'));
         return;
       }
       const url = await prepareVideo(task);
@@ -264,7 +268,9 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
         await saveVideoIndex(entry);
         setDownloads(await savedVideos());
         setNotice(
-          'Video offline in der App gespeichert. Über „Teilen“ kannst du es exportieren.'
+          tr(
+            'Video offline in der App gespeichert. Über „Teilen“ kannst du es exportieren.'
+          )
         );
       } finally {
         downloadRef.current = undefined;
@@ -276,10 +282,10 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
       const saved = localVideo(task);
       if (!saved) return;
       if (!(await Sharing.isAvailableAsync()))
-        throw new Error('Teilen ist auf diesem Gerät nicht verfügbar.');
+        throw new Error(tr('Teilen ist auf diesem Gerät nicht verfügbar.'));
       await Sharing.shareAsync(saved.uri, {
         mimeType: 'video/mp4',
-        dialogTitle: `${task.name} – Timelapse`,
+        dialogTitle: `${task.name} – ${tr('Timelapse')}`,
         UTI: 'public.mpeg-4',
       });
     });
@@ -409,7 +415,7 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
             onPress={() => setSelectedFile(item)}
           />
           <Pressable
-            accessibilityLabel={`${item.name} löschen`}
+            accessibilityLabel={tr('{name} löschen', { name: item.name })}
             disabled={!connected || !!busy}
             hitSlop={8}
             style={{ padding: 12, opacity: connected && !busy ? 1 : 0.4 }}
@@ -458,7 +464,7 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
     <View style={[card, { padding: 16, marginBottom: 15 }]}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${item.name} ansehen`}
+        accessibilityLabel={tr('{name} ansehen', { name: item.name })}
         onPress={() =>
           (localVideo(item) || (item.videoStatus === 1 && item.videoPath)) &&
           watchVideo(item)
@@ -566,7 +572,7 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
       >
         <View style={ui.between}>
           <Pressable
-            accessibilityLabel="Zur Druckerliste"
+            accessibilityLabel={tr('Zur Druckerliste')}
             onPress={() => navigation.goBack()}
             hitSlop={14}
           >
@@ -576,7 +582,7 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
             {tab === 'files' ? printer.printerName : 'CC TOOL / STUDIO'}
           </Text>
           <Pressable
-            accessibilityLabel="Aktualisieren"
+            accessibilityLabel={tr('Aktualisieren')}
             onPress={refresh}
             hitSlop={14}
           >
@@ -610,7 +616,8 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
             </Text>
             <View style={ui.between}>
               <Text style={{ color: c.muted, fontSize: 12 }}>
-                {print?.CurrentLayer ?? 0} / {print?.TotalLayer ?? 0} Schichten
+                {print?.CurrentLayer ?? 0} / {print?.TotalLayer ?? 0}{' '}
+                {tr('Schichten')}
               </Text>
               <Text style={{ color: c.accent }}>
                 {Math.round(print?.Progress || 0)} %
@@ -663,6 +670,7 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
               style={{
                 fontSize: 12,
                 fontWeight: '700',
+                textAlign: 'center',
                 color: tab === item.id ? c.accent : c.muted,
               }}
             >
@@ -702,9 +710,9 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
           {!!download && (
             <>
               <Text style={{ color: c.text }}>
-                Download{' '}
+                {tr('Download')}{' '}
                 {download.progress < 0
-                  ? 'läuft …'
+                  ? tr('läuft …')
                   : `${Math.round(download.progress * 100)} %`}
               </Text>
               <View
@@ -766,12 +774,12 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
                 disabled={!connected || !!busy}
                 onPress={() =>
                   Alert.alert(
-                    'Druck abbrechen?',
-                    'Der aktuelle Druck wird beendet.',
+                    tr('Druck abbrechen?'),
+                    tr('Der aktuelle Druck wird beendet.'),
                     [
-                      { text: 'Weiterdrucken', style: 'cancel' },
+                      { text: tr('Weiterdrucken'), style: 'cancel' },
                       {
-                        text: 'Abbrechen',
+                        text: tr('Abbrechen'),
                         style: 'destructive',
                         onPress: () => command(130, 'Druckabbruch'),
                       },
@@ -798,7 +806,9 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
               });
               const uri = mediaUrl(host, result.VideoUrl);
               if (!uri)
-                throw new Error('Keine Kamera-Adresse vom Drucker erhalten.');
+                throw new Error(
+                  tr('Keine Kamera-Adresse vom Drucker erhalten.')
+                );
               return uri;
             }}
           />
@@ -871,7 +881,9 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
               {tr('Steuerung')}
             </Text>
             <Button
-              label={`Druckgeschwindigkeit · ${print?.PrintSpeedPct ?? '—'} %`}
+              label={tr('Druckgeschwindigkeit · {value} %', {
+                value: print?.PrintSpeedPct ?? '—',
+              })}
               secondary
               disabled={!connected || !!busy || !active}
               onPress={() =>
@@ -950,7 +962,7 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
                   await requestFeature(printerId, 192, {
                     Name: newName.trim(),
                   });
-                  setNotice('Name am Drucker geändert.');
+                  setNotice(tr('Name am Drucker geändert.'));
                   setNewName('');
                   await requestFeature(printerId, 1);
                 })
@@ -1217,10 +1229,12 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
             const latest = await requestFeature(printerId, 0);
             if (![0, 8, 9].includes(latest.PrintInfo?.Status))
               throw new Error(
-                'Der Drucker ist inzwischen beschäftigt. Bitte den aktuellen Druck prüfen.'
+                tr(
+                  'Der Drucker ist inzwischen beschäftigt. Bitte den aktuellen Druck prüfen.'
+                )
               );
             await requestFeature(printerId, 128, payload);
-            setNotice('Druckauftrag bestätigt.');
+            setNotice(tr('Druckauftrag bestätigt.'));
             setTab('overview');
           }}
         />
@@ -1260,7 +1274,7 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
                       'Schichten',
                       `${selectedTask.printedLayers ?? '—'} / ${selectedTask.layers ?? '—'}`,
                     ],
-                    ['Filament', selectedTask.filament || 'Nicht gemeldet'],
+                    ['Filament', selectedTask.filament || tr('Nicht gemeldet')],
                     ['Timelapse', videoStatusText(selectedTask.videoStatus)],
                   ].map(([label, value]) => (
                     <View key={label} style={ui.between}>
@@ -1340,7 +1354,9 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
             {video && (
               <>
                 <View style={ui.between}>
-                  <Text style={[ui.title, { color: c.text }]}>Timelapse</Text>
+                  <Text style={[ui.title, { color: c.text }]}>
+                    {tr('Timelapse')}
+                  </Text>
                   <Button
                     label="Schließen"
                     secondary
@@ -1391,11 +1407,13 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
               allowsFullscreenVideo
               onError={() =>
                 setCameraError(
-                  'Kamera nicht erreichbar. Bitte schließen und erneut öffnen.'
+                  tr(
+                    'Kamera nicht erreichbar. Bitte schließen und erneut öffnen.'
+                  )
                 )
               }
               onHttpError={() =>
-                setCameraError('Die Kamera hat einen Fehler gemeldet.')
+                setCameraError(tr('Die Kamera hat einen Fehler gemeldet.'))
               }
             />
           )}
@@ -1425,13 +1443,17 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
                   {tr(setting.label)}
                 </Text>
                 <Text style={[ui.body, { color: c.muted }]}>
-                  {tr('Zielwert von')}{' '}
-                  {setting.key === 'PrintSpeedPct' ? 10 : 0} {tr('bis')}{' '}
-                  {setting.max}{' '}
-                  {setting.fan || setting.key === 'PrintSpeedPct' ? '%' : '°C'}
+                  {tr('Zielwert: {min} bis {max} {unit}.', {
+                    min: setting.key === 'PrintSpeedPct' ? 10 : 0,
+                    max: setting.max,
+                    unit:
+                      setting.fan || setting.key === 'PrintSpeedPct'
+                        ? '%'
+                        : '°C',
+                  })}
                   {setting.fan || setting.key === 'PrintSpeedPct'
                     ? ''
-                    : tr('. 0 schaltet die Heizung aus.')}
+                    : ` ${tr('0 schaltet die Heizung aus.')}`}
                 </Text>
                 <TextInput
                   accessibilityLabel={tr('Zielwert')}
@@ -1452,7 +1474,13 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
                     ) {
                       Alert.alert(
                         tr('Ungültiger Wert'),
-                        `Bitte eine ganze Zahl von ${setting.key === 'PrintSpeedPct' ? 10 : 0} bis ${setting.max} eingeben.`
+                        tr(
+                          'Bitte eine ganze Zahl von {min} bis {max} eingeben.',
+                          {
+                            min: setting.key === 'PrintSpeedPct' ? 10 : 0,
+                            max: setting.max,
+                          }
+                        )
                       );
                       return;
                     }
@@ -1465,7 +1493,7 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
                           : { [setting.key]: value }
                       );
                       setSetting(undefined);
-                      setNotice('Einstellung bestätigt.');
+                      setNotice(tr('Einstellung bestätigt.'));
                     });
                   }}
                 />

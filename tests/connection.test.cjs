@@ -8,6 +8,7 @@ const { create, act } = require('react-test-renderer');
 global.IS_REACT_ACT_ENVIRONMENT = true;
 require.extensions['.tsx'] = (module, filename) => module._compile(ts.transpileModule(fs.readFileSync(filename, 'utf8'), { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, esModuleInterop: true } }).outputText, filename);
 const saved = [{ id: 'a', printerName: 'A', ipAddress: 'printer-a' }, { id: 'b', printerName: 'B', ipAddress: 'printer-b' }];
+require.extensions['.ts'] = require.extensions['.tsx'];
 const originalLoad = Module._load;
 Module._load = function(name, parent, main) {
   if (name === '@react-native-async-storage/async-storage') return { getItem: async () => JSON.stringify(saved), setItem: async () => {} };

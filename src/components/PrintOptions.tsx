@@ -63,7 +63,7 @@ export function PrintOptions({
     }
     Alert.alert(
       tr('Druck starten?'),
-      `${file.name}\n\n${tr('Druckbett frei und Filament eingelegt?')}${Number(layer) > 0 ? `\n${tr('Fortsetzen')} · ${tr('Startschicht')} ${layer}` : ''}`,
+      `${file.name}\n\n${tr('Druckbett frei und Filament eingelegt?')}${Number(layer) > 0 ? `\n${tr('Wiederaufnahme ab Schicht {layer}. Der vorhandene Druck muss zur Datei passen.', { layer })}` : ''}`,
       [
         { text: tr('Zurück'), style: 'cancel' },
         { text: tr('Druck starten'), onPress: () => void submit() },
@@ -107,7 +107,7 @@ export function PrintOptions({
               ['SCHICHTEN', file.layers ?? '—'],
               ['DRUCKZEIT', durationText(file.duration)],
             ].map(([label, value]) => (
-              <View key={label} style={{ gap: 7 }}>
+              <View key={label} style={{ gap: 7, flex: 1 }}>
                 <Text style={[ui.label, { color: c.muted }]}>
                   {tr(String(label))}
                 </Text>

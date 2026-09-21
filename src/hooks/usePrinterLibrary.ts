@@ -1,3 +1,4 @@
+import { tr } from '../i18n/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { usePrinterConnections } from '../contexts/PrinterConnectionsContext';
 import type { PrinterFile, PrintTask } from '../types';
@@ -43,7 +44,9 @@ export function usePrinterLibrary(printerId: string, connected: boolean) {
     try {
       const response = await requestFeature(printerId, 320);
       if (!Array.isArray(response.HistoryData))
-        throw new Error('Der Drucker hat keinen lesbaren Verlauf geliefert.');
+        throw new Error(
+          tr('Der Drucker hat keinen lesbaren Verlauf geliefert.')
+        );
       const ids = response.HistoryData.filter(
         (id: unknown): id is string => typeof id === 'string'
       );

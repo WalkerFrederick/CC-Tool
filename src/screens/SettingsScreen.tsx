@@ -70,12 +70,12 @@ export function SettingsScreen({ navigation }: any) {
           </Text>
         </View>
         <Text style={[ui.heading, { color: c.text }]}>
-          CC Tool Studio · 2.2.1
+          CC Tool Studio · 2.2.2
         </Text>
         <Text style={[ui.body, { color: c.muted }]}>
           {tr('Weiterentwicklung von CC-Tool (MIT). Protokollreferenzen:')}{' '}
-          WalkerFrederick/sdcp-centauri-carbon, RemmyLee/carbon, CBD-Tech SDCP
-          und Centauri-Carbon-Manager.
+          WalkerFrederick/sdcp-centauri-carbon, RemmyLee/carbon, CBD-Tech SDCP,
+          Centauri-Carbon-Manager.
         </Text>
         <Button
           label="CC-Tool Quellprojekt & Lizenz"
