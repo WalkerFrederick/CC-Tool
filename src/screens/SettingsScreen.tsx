@@ -70,7 +70,7 @@ export function SettingsScreen({ navigation }: any) {
           </Text>
         </View>
         <Text style={[ui.heading, { color: c.text }]}>
-          CC Tool Studio · 2.2.2
+          CC Tool Studio · 2.2.3
         </Text>
         <Text style={[ui.body, { color: c.muted }]}>
           {tr('Weiterentwicklung von CC-Tool (MIT). Protokollreferenzen:')}{' '}

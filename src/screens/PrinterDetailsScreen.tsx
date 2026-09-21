@@ -579,7 +579,7 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
             <Ionicons name="arrow-back" size={23} color={c.text} />
           </Pressable>
           <Text style={[ui.label, { color: c.muted }]}>
-            {tab === 'files' ? printer.printerName : 'CC TOOL / STUDIO'}
+            CC TOOL / STUDIO
           </Text>
           <Pressable
             accessibilityLabel={tr('Aktualisieren')}
@@ -591,11 +591,9 @@ export function PrinterDetailsScreen({ navigation, route }: any) {
         </View>
         <View style={ui.between}>
           <View style={{ flex: 1, gap: 5 }}>
-            {tab !== 'files' && (
-              <Text style={[ui.heading, { color: c.text }]} numberOfLines={1}>
-                {printer.printerName}
-              </Text>
-            )}
+            <Text style={[ui.heading, { color: c.text }]} numberOfLines={1}>
+              {printer.printerName}
+            </Text>
             <Text style={{ fontSize: 12, color: c.muted }}>{host}</Text>
           </View>
           <Badge

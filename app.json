@@ -13,7 +13,7 @@
       ],
       "expo-video"
     ],
-    "version": "2.2.2",
+    "version": "2.2.3",
     "web": {
       "favicon": "./assets/favicon.png"
     },
@@ -49,7 +49,7 @@
         "backgroundColor": "#ffffff"
       },
       "package": "dev.allisonf.cctool",
-      "versionCode": 15
+      "versionCode": 16
     },
     "developmentClient": {
       "silenceDeploymentWarnings": true
